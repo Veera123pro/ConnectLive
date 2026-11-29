@@ -1,0 +1,96 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Private user profiles
+    match /users/{userId} {
+      allow read, create, update:
+        if signedIn() && request.auth.uid == userId;
+
+      allow delete: if false;
+    }
+
+    // Email-based user discovery.
+    // The document ID is the user's own lower-cased email, so nobody can
+    // create or overwrite the entry of an address they do not own.
+    match /userDirectory/{emailId} {
+      allow get: if signedIn();
+      allow list: if false;
+
+      allow create: if signedIn()
+        && 'email' in request.auth.token
+        && emailId == request.auth.token.email.lower()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == emailId;
+
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == emailId;
+
+      allow delete: if false;
+    }
+
+    // One-to-one conversations
+    match /conversations/{conversationId} {
+
+      // A participant can read an existing conversation.
+      // A signed-in user may also check a deterministic ID before creating it.
+      allow get: if signedIn()
+        && (
+          !exists(/databases/$(database)/documents/conversations/$(conversationId))
+          || request.auth.uid in resource.data.participants
+        );
+
+      // Conversation queries must be constrained to the signed-in participant.
+      allow list: if signedIn()
+        && request.auth.uid in resource.data.participants;
+
+      // The ID must be "<uidA>_<uidB>" built from the two participants,
+      // so a conversation cannot be created under a made-up ID.
+      allow create: if signedIn()
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.participants[0] != request.resource.data.participants[1]
+        && request.auth.uid in request.resource.data.participants
+        && (
+          conversationId == request.resource.data.participants[0] + '_' + request.resource.data.participants[1]
+          || conversationId == request.resource.data.participants[1] + '_' + request.resource.data.participants[0]
+        );
+
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.participants == resource.data.participants;
+
+      allow delete: if false;
+
+      // Messages inside conversations
+      match /messages/{messageId} {
+
+        function isParticipant() {
+          return signedIn()
+            && request.auth.uid in
+            get(/databases/$(database)/documents/conversations/$(conversationId))
+              .data.participants;
+        }
+
+        allow read: if isParticipant();
+
+        allow create: if isParticipant()
+          && request.resource.data.keys().hasOnly(['text', 'senderId', 'createdAt', 'attachmentUrl', 'attachmentName', 'attachmentType', 'attachmentSize'])
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && (request.resource.data.text is string)
+          && request.resource.data.text.size() <= 5000
+          && (request.resource.data.text.size() > 0 || ('attachmentUrl' in request.resource.data))
+          && (!('attachmentUrl' in request.resource.data) || (request.resource.data.attachmentUrl is string && request.resource.data.attachmentName is string && request.resource.data.attachmentType is string && request.resource.data.attachmentSize is int && request.resource.data.attachmentSize <= 5 * 1024 * 1024));
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}

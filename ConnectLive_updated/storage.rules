@@ -1,0 +1,21 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function isConversationParticipant(conversationId) {
+      return signedIn()
+        && firestore.get(/databases/(default)/documents/conversations/$(conversationId)).data.participants.hasAny([request.auth.uid]);
+    }
+    match /users/{userId}/{fileName} {
+      allow read, write: if signedIn() && request.auth.uid == userId
+        && (request.resource == null || request.resource.size < 5 * 1024 * 1024);
+    }
+    match /conversations/{conversationId}/{fileName} {
+      allow read: if isConversationParticipant(conversationId);
+      allow write: if isConversationParticipant(conversationId)
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('(image/(png|jpeg|gif|webp)|application/pdf|text/plain|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document)');
+    }
+  }
+}

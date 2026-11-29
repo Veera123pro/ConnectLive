@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b18">
+
+    <title>ConnectLive | Messages</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238b5cf6'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EC%3C/text%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/chat.css">
+</head>
+
+<body>
+
+<script>
+    // ES modules are blocked by browsers on file:// URLs, so the app cannot start.
+    if (location.protocol === "file:") {
+        document.addEventListener("DOMContentLoaded", function () {
+            var b = document.createElement("div");
+            b.setAttribute("role", "alert");
+            b.style.cssText = "position:fixed;inset:0 0 auto 0;z-index:9999;padding:14px 18px;" +
+                "background:#7f1d1d;color:#fff;font:600 14px/1.5 Inter,Arial,sans-serif;text-align:center";
+            b.textContent = "ConnectLive cannot run from a file:// address. " +
+                "Double-click start.bat (or run a local server) and open http://localhost:5500/login.html instead.";
+            document.body.appendChild(b);
+        });
+    }
+</script>
+
+<div class="aurora-bg"></div>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar glass">
+
+        <a href="./index.html" class="brand">
+            <div class="brand-icon">C</div>
+            <span class="gradient-text">ConnectLive</span>
+        </a>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <nav class="navigation">
+            <button type="button" class="nav-link active" data-view="messages" aria-current="page">◈ <span>Messages</span></button>
+            <button type="button" class="nav-link" data-view="contacts">♧ <span>Contacts</span></button>
+            <button type="button" class="nav-link" data-view="favorites">☆ <span>Favorites</span></button>
+            <button type="button" class="nav-link" data-view="settings">⚙ <span>Settings</span></button>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="profile-card">
+
+                <div class="avatar" id="profileAvatar">U</div>
+
+                <div class="profile-info">
+                    <strong id="profileName">Loading...</strong>
+                    <small id="profileEmail">Loading profile</small>
+                </div>
+
+                <button id="logoutBtn" class="icon-button" title="Logout" aria-label="Log out" type="button">
+                    ↗
+                </button>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- CONTACTS -->
+    <section class="contacts-panel glass">
+
+        <div class="panel-heading">
+            <div>
+                <span class="eyebrow">YOUR SPACE</span>
+                <h2>Messages</h2>
+            </div>
+
+            <button class="add-button" id="newChatBtn" title="New chat" aria-label="New chat" type="button">
+                +
+            </button>
+        </div>
+
+        <div class="search-box">
+            <span>⌕</span>
+            <input
+                id="searchContacts"
+                type="search"
+                placeholder="Search conversations..."
+                aria-label="Search conversations"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="online-heading">
+            <span>RECENT CONVERSATIONS</span>
+        </div>
+
+        <div class="contacts-list" id="contactsList">
+
+            <div class="empty-contacts">
+                <div class="empty-icon">✦</div>
+                <h3>Your space is waiting</h3>
+                <p>Start a conversation to see your contacts here.</p>
+            </div>
+
+        </div>
+
+        <div class="contacts-footer">
+            <span class="status-dot"></span>
+            ConnectLive is ready
+        </div>
+
+    </section>
+
+
+    <!-- CHAT AREA -->
+    <main class="chat-panel">
+
+        <header class="chat-header">
+
+            <div class="chat-header-user">
+                <div class="avatar chat-avatar">C</div>
+
+                <div>
+                    <h3 id="chatUserName">ConnectLive</h3>
+                    <p id="chatUserStatus">Your communication hub</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="icon-button" id="headerSearchBtn" title="Search conversations" aria-label="Search conversations" type="button">⌕</button>
+                <button class="icon-button" id="moreBtn" title="More options" aria-label="More options" type="button">⋮</button>
+            </div>
+
+        </header>
+
+
+        <section class="chat-content" id="chatMessages">
+
+            <div class="welcome-screen">
+
+                <div class="welcome-art">
+                    <div class="orbit orbit-one"></div>
+                    <div class="orbit orbit-two"></div>
+                    <div class="welcome-logo">C</div>
+                </div>
+
+                <span class="eyebrow">WELCOME TO YOUR SPACE</span>
+
+                <h1>
+                    Conversations that
+                    <span class="gradient-text">connect.</span>
+                </h1>
+
+                <p>
+                    Your people, your conversations, all in one place.
+                    Start a new conversation and make a connection.
+                </p>
+
+                <button id="welcomeNewChat" class="gradient-btn" type="button">
+                    Start a conversation →
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <footer class="composer">
+
+            <button class="composer-action" id="attachmentBtn"
+                type="button" title="Attach a file" aria-label="Attach a file">
+                +
+            </button>
+
+            <input
+                id="messageInput"
+                type="text"
+                placeholder="Select a contact to start messaging..."
+                maxlength="5000"
+                autocomplete="off"
+                aria-label="Message"
+                disabled
+            >
+
+            <button class="send-button" id="sendBtn" disabled
+                type="button" title="Send message" aria-label="Send message">
+                ➤
+            </button>
+
+        </footer>
+        <input id="attachmentInput" type="file" accept="image/*,.pdf,.doc,.docx,.txt" hidden>
+
+    </main>
+
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<dialog id="newChatDialog" class="app-dialog">
+  <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="Close">×</button></form>
+  <span class="eyebrow">CONNECT WITH PEOPLE</span>
+  <h2>New conversation</h2>
+  <p class="dialog-subtitle">Search for a registered ConnectLive user by email.</p>
+  <label class="dialog-search"><span>⌕</span><input id="userSearchInput" type="email" placeholder="Enter email address" autocomplete="email"></label>
+  <button id="findUserBtn" class="gradient-btn dialog-primary" type="button">Find user</button>
+  <div id="userSearchResult" class="user-search-result" aria-live="polite"></div>
+</dialog>
+
+<dialog id="settingsDialog" class="app-dialog">
+  <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="Close">×</button></form>
+  <span class="eyebrow">YOUR ACCOUNT</span>
+  <h2>Profile settings</h2>
+  <p class="dialog-subtitle">Update the name shown to your contacts.</p>
+  <label class="settings-label">Display name<input id="settingsName" type="text" maxlength="60" placeholder="Your name"></label>
+  <label class="settings-label">Email address<input id="settingsEmail" type="email" disabled></label>
+  <button id="saveSettingsBtn" class="gradient-btn dialog-primary" type="button">Save changes</button>
+</dialog>
+
+<script type="module" src="./js/app.js"></script>
+
+</body>
+</html>
